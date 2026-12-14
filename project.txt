@@ -1,0 +1,330 @@
+
+import java.util.HashMap;
+import java.util.InputMismatchException;
+import java.util.Map;
+import java.util.Scanner;
+
+class DonorNotFoundException extends Exception {
+    public DonorNotFoundException(String message) {
+        super(message);
+    }
+}
+
+
+class DuplicateDonorException extends Exception {
+    public DuplicateDonorException(String message) {
+        super(message);
+    }
+}
+
+class InvalidAgeException extends Exception {
+    public InvalidAgeException(String message) {
+        super(message);
+    }
+}
+
+class InvalidUnitsException extends Exception {
+    public InvalidUnitsException(String message) {
+        super(message);
+    }
+}
+
+class Donor {
+
+    int donorId;
+    String donorName;
+    int age;
+    String gender;
+    String bloodGroup;
+    String contact;
+    double units;
+
+    Donor(int donorId, String donorName, int age,
+          String gender, String bloodGroup,
+          String contact, double units) {
+
+        this.donorId = donorId;
+        this.donorName = donorName;
+        this.age = age;
+        this.gender = gender;
+        this.bloodGroup = bloodGroup;
+        this.contact = contact;
+        this.units = units;
+    }
+
+    void display() {
+
+        System.out.println("Donor ID: " + donorId);
+        System.out.println("Donor Name: " + donorName);
+        System.out.println("Age: " + age);
+        System.out.println("Gender: " + gender);
+        System.out.println("Blood Group: " + bloodGroup);
+        System.out.println("Contact: " + contact);
+        System.out.println("Blood Units: " + units);
+
+        System.out.println("------------------------");
+    }
+}
+
+public class BloodDonationSystem {
+
+    
+    static HashMap<Integer, Donor> donors = new HashMap<>();
+
+    static Scanner sc = new Scanner(System.in);
+
+    
+    static void addDonor()
+            throws DuplicateDonorException,
+                   InvalidAgeException,
+                   InvalidUnitsException {
+
+        System.out.print("Enter Donor ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (donors.containsKey(id)) {
+            throw new DuplicateDonorException(
+                    "Donor ID already exists!");
+        }
+
+        System.out.print("Enter Donor Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();
+
+        if (age < 18 || age > 65) {
+            throw new InvalidAgeException(
+                    "Donor age must be between 18 and 65!");
+        }
+
+        System.out.print("Enter Gender: ");
+        String gender = sc.nextLine();
+
+        System.out.print("Enter Blood Group: ");
+        String bloodGroup = sc.nextLine();
+
+        System.out.print("Enter Contact Number: ");
+        String contact = sc.nextLine();
+
+        System.out.print("Enter Blood Units: ");
+        double units = sc.nextDouble();
+
+        if (units <= 0) {
+            throw new InvalidUnitsException(
+                    "Blood units must be greater than zero!");
+        }
+
+        Donor d = new Donor(id, name, age, gender,
+                            bloodGroup, contact, units);
+
+        donors.put(id, d);
+
+        System.out.println("Donor added successfully!");
+    }
+
+        static void displayDonors() {
+
+        if (donors.isEmpty()) {
+            System.out.println("No donors available!");
+            return;
+        }
+
+        for (Map.Entry<Integer, Donor> entry :
+                donors.entrySet()) {
+
+            entry.getValue().display();
+        }
+    }
+
+    
+    static void searchDonor() throws DonorNotFoundException {
+
+        System.out.print("Enter Donor ID: ");
+        int id = sc.nextInt();
+
+        if (!donors.containsKey(id)) {
+            throw new DonorNotFoundException(
+                    "Donor not found!");
+        }
+
+        donors.get(id).display();
+    }
+
+        static void updateDonor()
+            throws DonorNotFoundException,
+                   InvalidAgeException,
+                   InvalidUnitsException {
+
+        System.out.print("Enter Donor ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (!donors.containsKey(id)) {
+            throw new DonorNotFoundException(
+                    "Donor not found!");
+        }
+
+        Donor d = donors.get(id);
+
+        System.out.print("Enter New Donor Name: ");
+        d.donorName = sc.nextLine();
+
+        System.out.print("Enter New Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();
+
+        if (age < 18 || age > 65) {
+            throw new InvalidAgeException(
+                    "Invalid donor age!");
+        }
+
+        d.age = age;
+
+        System.out.print("Enter New Gender: ");
+        d.gender = sc.nextLine();
+
+        System.out.print("Enter New Blood Group: ");
+        d.bloodGroup = sc.nextLine();
+
+        System.out.print("Enter New Contact: ");
+        d.contact = sc.nextLine();
+
+        System.out.print("Enter New Blood Units: ");
+        double units = sc.nextDouble();
+
+        if (units <= 0) {
+            throw new InvalidUnitsException(
+                    "Invalid blood units!");
+        }
+
+        d.units = units;
+
+        System.out.println("Donor updated successfully!");
+    }
+
+        static void deleteDonor() throws DonorNotFoundException {
+
+        System.out.print("Enter Donor ID: ");
+        int id = sc.nextInt();
+
+        if (!donors.containsKey(id)) {
+            throw new DonorNotFoundException(
+                    "Donor not found!");
+        }
+
+        donors.remove(id);
+
+        System.out.println("Donor deleted successfully!");
+    }
+
+  
+    static void searchByBloodGroup() {
+
+        sc.nextLine();
+
+        System.out.print("Enter Blood Group: ");
+        String group = sc.nextLine();
+
+        boolean found = false;
+
+        for (Donor d : donors.values()) {
+
+            if (d.bloodGroup.equalsIgnoreCase(group)) {
+
+                d.display();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println(
+                    "No donors found with this blood group!");
+        }
+    }
+
+        public static void main(String[] args) {
+
+        int choice = 0;
+
+        do {
+
+            try {
+
+                System.out.println(
+                        "\n===== BLOOD DONATION MANAGEMENT SYSTEM =====");
+
+                System.out.println("1. Add Donor");
+                System.out.println("2. Display All Donors");
+                System.out.println("3. Search Donor");
+                System.out.println("4. Update Donor");
+                System.out.println("5. Delete Donor");
+                System.out.println("6. Search By Blood Group");
+                System.out.println("7. Exit");
+
+                System.out.print("Enter Choice: ");
+
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        addDonor();
+                        break;
+
+                    case 2:
+                        displayDonors();
+                        break;
+
+                    case 3:
+                        searchDonor();
+                        break;
+
+                    case 4:
+                        updateDonor();
+                        break;
+
+                    case 5:
+                        deleteDonor();
+                        break;
+
+                    case 6:
+                        searchByBloodGroup();
+                        break;
+
+                    case 7:
+                        System.out.println("Thank you!");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+
+            } catch (DonorNotFoundException |
+                     DuplicateDonorException |
+                     InvalidAgeException |
+                     InvalidUnitsException e) {
+
+                System.out.println("Error: " + e.getMessage());
+
+            } catch (InputMismatchException e) {
+
+                System.out.println(
+                        "Please enter valid input!");
+
+                sc.nextLine();
+
+            } catch (Exception e) {
+
+                System.out.println("Error: " + e.getMessage());
+
+                sc.nextLine();
+            }
+
+        } while (choice != 7);
+
+        sc.close();
+    }
+}
